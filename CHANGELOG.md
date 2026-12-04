@@ -3,6 +3,18 @@
 What each release added or fixed. To get the newest, run the install line in the
 [README](README.md) again.
 
+## 0.1.25 (2026-12-04)
+
+Added
+- `loc.reach()` and `g1lab.reach.reachable()` answer for the left hand too (`side="left"`; it was refused).
+- An optional `approach=`: ask about the grasp you use (`"top"`, `"diag_fwd"`, `"diag_left"`, `"side"`, or
+  a palm direction), not any grasp. Leave it out to try them all, as before.
+- `examples/locate_basic.py` takes `--side` and `--approach`.
+
+Fixed
+- `reachable(xyz)` without `waist` no longer suggests a waist lean (programs cannot lean the waist); it
+  holds the waist straight.
+
 ## 0.1.24 (2026-12-04)
 
 Added
