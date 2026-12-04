@@ -2,7 +2,8 @@
 # SPDX-FileCopyrightText: Copyright (c) 2026 The University of Iowa, Department of Mechanical Engineering
 # SPDX-License-Identifier: Apache-2.0
 
-"""Where a part on the table is, in the robot's own frame: r.locate on a box you draw.
+"""Where a part on the table is, in the robot's own frame (r.locate on a box you draw), and
+whether the right hand can reach it (loc.reach: the arm only, not the table or the hand's path).
 Real robot only (it needs the robot on); the robot does not move.
 
     python3 locate_basic.py                       # drag a box around the part, then Enter
@@ -24,6 +25,8 @@ except ImportError:                     # run from the repo, not installed
     import g1lab
 
 IN = 0.0254
+FROM = {"top": "from the top", "diag_fwd": "at a slant from the front",
+        "diag_left": "at a slant from the left", "side": "from the side"}   # the approaches tried
 
 
 def draw_box(r):
@@ -71,6 +74,12 @@ def main():
         if loc.yaw is not None:
             print(f"long axis:    {loc.yaw * 57.2958:.0f} deg from straight ahead")
         print(f"from camera:  {loc.range_m / IN:.0f} in, {loc.n} points")
+        reach = loc.reach()                       # the right hand, with the waist where it was
+        if reach:
+            print(f"right hand:   can reach it, {FROM.get(reach.approach, reach.approach)}")
+        else:
+            short = "" if reach.short_m is None else f"{reach.short_m / IN:.1f} in short; "
+            print(f"right hand:   out of reach ({short}{reach.why})")
     finally:
         r.close()
 

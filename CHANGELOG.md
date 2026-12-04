@@ -3,6 +3,14 @@
 What each release added or fixed. To get the newest, run the install line in the
 [README](README.md) again.
 
+## 0.1.24 (2026-12-04)
+
+Added
+- `loc.reach()` and `g1lab.reach.reachable(xyz)`: whether the right hand can reach a located part or a
+  point in the pelvis frame. It returns a `g1lab.Reach` (`.ok`, `.approach`, `.short_m`, `.why`) and
+  checks the arm only, not the table, bins or the hand's path. `Unreachable` now has `.short_m`.
+- `examples/locate_basic.py` also says whether the right hand can reach the part.
+
 ## 0.1.23 (2026-12-04)
 
 Added

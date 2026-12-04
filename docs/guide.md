@@ -101,7 +101,7 @@ g1lab is installed in your own account there, from the wheel (a virtual environm
 
 ```
 python3 -m venv ~/g1lab-env && . ~/g1lab-env/bin/activate
-pip install "g1lab[camera,missions] @ https://github.com/rstory1/g1lab/releases/download/v0.1.23/g1lab-0.1.23-py3-none-any.whl"
+pip install "g1lab[camera,missions] @ https://github.com/rstory1/g1lab/releases/download/v0.1.24/g1lab-0.1.24-py3-none-any.whl"
 ```
 
 That brings `pyzmq`, `msgpack` and `numpy`. Each name in the brackets is an extra;
@@ -119,7 +119,7 @@ which also shows whether a program is moving the robot, whose, and what the robo
 To install it from there, with the dependencies already installed:
 
 ```
-pip install http://192.168.123.222:8090/g1lab-0.1.23-py3-none-any.whl
+pip install http://192.168.123.222:8090/g1lab-0.1.24-py3-none-any.whl
 ```
 
 ### Check you are ready
@@ -179,6 +179,7 @@ Reading works any time, with the robot off and while another program is moving t
 | `r.depth.read()` | `(t, xyz, rgb)`: 3-D points in metres and their colours |
 | `r.depth.image()` | `(t, depth)`: a distance in metres for every pixel of the camera picture, `NaN` where it could not measure. **Needs `r.services.start("zed")`**: see [the camera quickstart](camera_quickstart.md#7-depth-for-every-pixel-and-the-zeds-objects-bodies-and-pose) |
 | `r.locate(box, cloud=None)` | where a detected part is, in the pelvis frame the wrist targets use: a `Located` with `.xyz`, `.xyz_center`, `.xyz_err`, `.size`, `.yaw`; real robot only. See [Where a detected part is](#where-a-detected-part-is-rlocate) |
+| `loc.reach(side="right")` | whether the hand can reach a located part (arm only, not the table or bins): a `Reach` with `.ok`, `.approach`, `.short_m`, `.why`. See [Can the hand reach it](#can-the-hand-reach-it-locreach) |
 | `r.zed.objects()`, `r.zed.bodies()`, `r.zed.pose()` | what the ZED SDK works out from the camera: the things and people it sees (boxes and skeletons, in 3-D and on the picture) and where the camera is. Also needs `r.services.start("zed")` |
 | `r.on("joints", f)` | calls `f(js)` for every new reading, in the background. Also `"imu"`, `"hands.right"`, `"hands.left"`, `"temps"`, `"camera"`, `"depth"`, `"depth.image"`, `"lidar"`, `"head_imu"`, `"tf"`, `"zed.objects"`, `"zed.bodies"`, `"zed.pose"`, `"session"`, `"health"`, and with walking on `"pose"` and `"odom"`. It returns a function: call it to stop |
 | `r.nav.pose()`, `r.nav.odom()` | with walking on: where the robot is on the map, and where its legs count it is (starts at 0, 0, 0 and drifts). See [walk_reach_missions.md](walk_reach_missions.md) |
@@ -238,6 +239,40 @@ far edge, 28 in out. Your program knows your part: pick the grasp point from `.x
 The position follows the waist: turn the waist and the same pixels give a different pelvis-frame
 point. A box that takes in some table or background still lands on the part, because only the
 points at the part's depth count.
+
+### Can the hand reach it: `loc.reach()`
+
+```python
+loc = r.locate(box)
+if loc is not None:
+    reach = loc.reach()                    # the right hand, at loc.xyz_center, the waist as it was
+    if reach:
+        print("reachable, from the", reach.approach)
+    else:
+        print(f"{reach.short_m * 39.37:.1f} in short:", reach.why)
+```
+
+`loc.reach(side="right")` asks the reach solver whether the hand's grasp center can get onto
+`.xyz_center`, with the waist held at the angles `r.locate` measured (`.waist`). The grasp center is
+not the wrist, the palm or a fingertip: it is the spot between the open fingers and thumb where a small
+part (about 2.5 in) sits when the hand closes on it, about 4 in out from the wrist along the fingers,
+3.3 in in front of the palm side and 1.4 in toward the index finger. "Reachable" means that spot can be
+put on the part's middle. Without a `Located`,
+`g1lab.reach.reachable(xyz, side="right", waist=None)` does the same for any point in the pelvis frame.
+It takes 0.04 to 0.4 s a call, and never moves the robot. It returns a `g1lab.Reach`, true when the hand can reach:
+
+| Field | What it is |
+|---|---|
+| `.ok` | `True` when some approach puts the hand on the point. `bool(reach)` is the same |
+| `.side` | `"right"` or `"left"` |
+| `.approach` | the grasp that works: `"top"`, `"diag_fwd"`, `"diag_left"` or `"side"` (tried in that order); `None` when not `.ok` |
+| `.short_m` | how far the hand falls short, in metres; `None` when `.ok`, or when the solver cannot say (the left hand) |
+| `.why` | the reason in words; `""` when `.ok` |
+
+This checks the **arm only**: its reach and its joint stops. It does not know about the table, bins, other
+parts or the path the hand takes to get there, so a "yes" is not a clear path. Only the right hand has a power
+grasp today; for `side="left"` it returns `ok` False with that reason. The example `examples/locate_basic.py`
+locates a box you give or drag on the picture and prints this result.
 
 ### What is on: `r.info().features`
 
