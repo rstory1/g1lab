@@ -14,7 +14,10 @@ the ZED works on both.
 ## In the lab, step by step
 
 1. **Open the lab board**, `http://192.168.123.222:8090/`, in a browser. It shows what the
-   robot's camera sees, whether the robot is on, and whose program is moving it. "The robot
+   robot's camera sees, whether the robot is on, and whose program is moving it. The **Camera and lidar
+   aim** card draws a side view of the head and chest with a blue line for the head camera and an orange line for the lidar,
+   each with a wedge: a narrow wedge means the robot is sure where it points. If someone turned
+   the head it says "head just moved — measuring again" until it has found the new aim. "The robot
    is off" is normal before anyone starts: your program turns on the simulated robot itself
    (step 4), and reading the camera and sensors works either way.
 2. **Install g1lab** into your own account: [Install](#install).
@@ -98,7 +101,7 @@ g1lab is installed in your own account there, from the wheel (a virtual environm
 
 ```
 python3 -m venv ~/g1lab-env && . ~/g1lab-env/bin/activate
-pip install "g1lab[camera,missions] @ https://github.com/rstory1/g1lab/releases/download/v0.1.21/g1lab-0.1.21-py3-none-any.whl"
+pip install "g1lab[camera,missions] @ https://github.com/rstory1/g1lab/releases/download/v0.1.22/g1lab-0.1.22-py3-none-any.whl"
 ```
 
 That brings `pyzmq`, `msgpack` and `numpy`. Each name in the brackets is an extra;
@@ -116,7 +119,7 @@ which also shows whether a program is moving the robot, whose, and what the robo
 To install it from there, with the dependencies already installed:
 
 ```
-pip install http://192.168.123.222:8090/g1lab-0.1.21-py3-none-any.whl
+pip install http://192.168.123.222:8090/g1lab-0.1.22-py3-none-any.whl
 ```
 
 ### Check you are ready
@@ -213,13 +216,21 @@ box. Otherwise a `g1lab.Located`, all in the pelvis frame and metres:
 | Field | What it is |
 |---|---|
 | `.xyz` | the part's near face, where the camera saw it |
-| `.xyz_center` | the estimated middle: `.xyz` moved half the part's width further along the view. It assumes the part is about as deep as it is wide |
+| `.xyz_center` | the estimated middle: across the table, the middle of the part's top; in height, halfway between its top and the table it stands on. On the lab table it is within 0.2 in of the true middle 12 in in front of the robot (checked with a 35 mm cube), about 0.3 in at the table's far edge, 28 in out, where the camera's depth on a small part reads a little long |
 | `.xyz_err` | how far off `.xyz` may be, one number (about 0.8 in at 3 ft, from the camera's depth, its tilt and its place on the head) |
 | `.size` | `(width, height)` of the part in metres, measured in the camera's axes: approximate. The camera looks down, so height takes in some of the top and reads high |
 | `.yaw` | the long axis's heading, radians in (-pi/2, pi/2], 0 along x; `None` for a round or square part, or too few points. Use it to turn the fingers across the part |
 | `.range_m`, `.n` | distance from the camera, and how many points the position used |
 | `.xyz_cam` | `.xyz` in the camera's frame |
 | `.waist` | the three waist angles it used (yaw, roll, pitch) |
+
+What `.xyz_center` assumes, and when it is off: the part stands on something the camera sees around its
+foot (the table, a tray floor), and its top sits over its middle. A part with a raised knob or boss at one
+end reads pulled toward it; the camera's depth also smears a few pixels past a part's edge, which reads
+high on the side away from the camera and pulls the middle that way. On the lab table a dark bracket with
+a boss at each end read 0.2 to 0.5 in off 12 in out, depending on which way it faced, and 0.8 in off at the
+far edge, 28 in out. Your program knows your part: pick the grasp point from `.xyz_center`, `.size` and
+`.yaw`, and keep parts near the robot when you can, where the camera is most accurate.
 
 The position follows the waist: turn the waist and the same pixels give a different pelvis-frame
 point. A box that takes in some table or background still lands on the part, because only the
@@ -293,7 +304,7 @@ block starts.
 
 - `clamped`: you asked for more than a joint can do; the robot went as far as it is allowed;
 - `held`: the arms stopped part way, because going on would hit something;
-- `resting`: an arm was up too long and is resting by its side, for the seconds shown. `c.status.reply.get("resting_why")` says when the raised time came from the program before yours (the 30 s count is the robot's, shared by whoever drives);
+- `resting`: an arm's motors reached 80 °C, so it is resting by its side until they are down to 75 °C; the number is the degrees still to cool. The heat is the robot's, shared by whoever drives. If the robot cannot read the temperatures for a moment, it rests an arm raised for 30 s instead, for about 15 s, and `c.status.reply.get("resting_why")` then says when that time came from the program before yours;
 - `refused`: the last pose was refused, and why. It goes back to None when a pose is taken again.
   The arms hold the last safe pose, and a `move_to` or `home()` after a refused `set` starts from there.
 

@@ -3,6 +3,19 @@
 What each release added or fixed. To get the newest, run the install line in the
 [README](README.md) again.
 
+## 0.1.22 (2026-12-04)
+
+Changed
+- `r.locate`: `.xyz_center` is now the middle of the part's top across the table, and halfway between its
+  top and the table in height. It no longer assumes the part is as deep as it is wide, and a loose box
+  does not move it. On the lab table: within 0.2 in 12 in in front of the robot, about 0.3 in at the far edge 28 in out
+  (it was up to 0.7 in there, more with a loose box).
+
+Fixed
+- The Trajectories and Refusals and errors modules describe the arm rest as it works: an arm whose
+  motors reach 80 °C goes down until they cool to 75 °C (minutes, not 15 s), and `c.status.resting`
+  is the degrees still to cool.
+
 ## 0.1.21 (2026-12-04)
 
 Added

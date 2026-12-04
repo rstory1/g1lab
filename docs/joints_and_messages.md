@@ -81,7 +81,7 @@ The answer looks like:
 
 - `clamped` means you asked for more than a joint can do. The robot moved that joint as far as it is allowed, and the list names the joints.
 - `held` means the arms stopped part way to your pose, because going further would have hit something. The arm tries to go round by itself; if `held` stays, send a different pose.
-- `resting` means an arm was held up too long and is resting by its side. The number is the seconds left; see [Safety](#what-the-robot-does-to-keep-everyone-safe).
+- `resting` means an arm's motors got hot and the arm is resting by its side. The number is how many degrees Celsius it still has to cool; see [Safety](#what-the-robot-does-to-keep-everyone-safe).
 - `phase` tells you what the robot is doing:
 
 | phase | what it means for you |
@@ -149,7 +149,7 @@ You don't need to do anything about these, but they explain what you'll see.
 - **Fast arms are slowed.** If your pose would move a hand faster than 1.2 metres a second, the whole arm slows down.
 - **Poses that hit the robot are refused.** If a hand would touch the body, the head or the other hand, or an arm would touch a leg, the answer has `"ok": false` and says what would be hit. The arms stay where they were.
 - **The path is checked too.** If your pose is fine but the way there is not, the arms stop at the last safe point and the answer has `held`. The arm then swings out to the side to go round, if it can.
-- **Raised arms get a rest.** Holding an arm up makes its shoulder motor hot. After 30 seconds raised, the arm goes down and rests for about 15 seconds, then follows you again. Plan programs that lower the arms now and then. The count is the robot's, not yours: if the program before you left an arm up, its time is still on the clock when you start, and your arm may rest sooner than 30 seconds in. The answer says so (`resting_why`: "raised by the program before yours").
+- **Hot arms get a rest.** Holding an arm up makes its motors hot. When any motor of an arm reaches 80 °C, that arm goes down to its side and rests until all its motors are down to 75 °C, then follows you again. This can take a few minutes. The other arm keeps following you. An arm held up for a long time while it is still cool is not rested. Plan programs that lower the arms now and then. The heat is the robot's, not yours: if the program before you left an arm hot, it may rest as soon as you start.
 - **Silence puts the arms down.** After 1 second with no messages, the arms go slowly down and the hands open. Send again and the robot comes back to you.
 - **One program moves the robot at a time.** Another program gets "*the robot is in use by your_login*" until you send `release` or stop sending for 10 seconds.
 - **The operator and the spotter can always step in.** They can open the hands or end your run at any time.
@@ -184,6 +184,6 @@ make it sway a little. That is normal.
 | The robot stopped following and the arms went down | Your program paused for more than 1 second, or the run's time ran out (`r.info().time_left` is the seconds left). If `phase` is `ended`, the run is over. |
 | `the right hand would hit the head; pose refused` | That pose puts part of the robot into itself. Change that arm's angles, often shoulder_roll or elbow. |
 | `held` in the answer | The way to your pose is blocked. The arm tries to go round by itself, swinging out to the side. If `held` stays, go via a pose with the arm further out to the side or forward. |
-| `resting` in the answer, and the arm went down | The arm was up for 30 s. Wait for it, and lower the arms between raises. If `resting_why` says "raised by the program before yours", the time came from the program before yours; it is the same wait. |
+| `resting` in the answer, and the arm went down | The arm's motors reached 80 °C. Wait until `resting` is gone (the number is the degrees left to cool), and lower the arms between raises. |
 | `the operator sent the arms home, so you no longer have the robot: call control() again to take it back` | The operator pressed ARMS HOME. The arms went home and your program lost the robot; the robot is still on. Call `control()` again to take it back. |
 | The arm doesn't quite match your angles | See the section above. Fast movement lags; held poses settle within a few degrees. |
