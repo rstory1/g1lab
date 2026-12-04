@@ -50,7 +50,7 @@ While the robot is powered off the card says so in one line and shows nothing to
 checks and the buttons below appear once the robot is powered on.
 
 1. The card lists the **checks** in plain words, each green or with the reason it is not:
-   the fall lock, the Robot Network, joint temperatures (below 50 °C), the battery, the
+   the fall lock, the Robot Network, joint temperatures (below 70 °C), the battery, the
    language model off, graphics memory, nothing else using the robot's port, the robot
    computer's own arm programs off, no unknown programs on the robot's channels, and the
    recorder running. Fix what is red, or wait: the reason says what.
@@ -101,7 +101,7 @@ g1lab is installed in your own account there, from the wheel (a virtual environm
 
 ```
 python3 -m venv ~/g1lab-env && . ~/g1lab-env/bin/activate
-pip install "g1lab[camera,missions] @ https://github.com/rstory1/g1lab/releases/download/v0.1.25/g1lab-0.1.25-py3-none-any.whl"
+pip install "g1lab[camera,missions] @ https://github.com/rstory1/g1lab/releases/download/v0.1.26/g1lab-0.1.26-py3-none-any.whl"
 ```
 
 That brings `pyzmq`, `msgpack` and `numpy`. Each name in the brackets is an extra;
@@ -119,7 +119,7 @@ which also shows whether a program is moving the robot, whose, and what the robo
 To install it from there, with the dependencies already installed:
 
 ```
-pip install http://192.168.123.222:8090/g1lab-0.1.25-py3-none-any.whl
+pip install http://192.168.123.222:8090/g1lab-0.1.26-py3-none-any.whl
 ```
 
 ### Check you are ready
@@ -227,6 +227,8 @@ box. Otherwise a `g1lab.Located`, all in the pelvis frame and metres:
 | `.range_m`, `.n` | distance from the camera, and how many points the position used |
 | `.xyz_cam` | `.xyz` in the camera's frame |
 | `.waist` | the three waist angles it used (yaw, roll, pitch) |
+| `.legs` | the 12 leg angles at that moment (rad) |
+| `.xyz_feet`, `.xyz_center_feet` | `.xyz` and `.xyz_center` in the feet frame (below) |
 
 What `.xyz_center` assumes, and when it is off: the part stands on something the camera sees around its
 foot (the table, a tray floor), and its top sits over its middle. A part with a raised knob or boss at one
@@ -239,6 +241,29 @@ far edge, 28 in out. Your program knows your part: pick the grasp point from `.x
 The position follows the waist: turn the waist and the same pixels give a different pelvis-frame
 point. A box that takes in some table or background still lands on the part, because only the
 points at the part's depth count.
+
+### A location that stays put: the feet frame
+
+The pelvis frame moves when the robot sways or leans on its legs, so a point you located a moment ago is
+not where the pelvis frame now says it is. `.xyz_feet` and `.xyz_center_feet` give the same points in a
+frame fixed to the feet, which stays put as long as the feet do (metres):
+
+| Axis | Meaning |
+|---|---|
+| origin | the midpoint of the two soles. Each sole is the ankle's roll link plus 1.4 in straight down (0.035 m: the foot's contact points in the robot model sit 0.03 m below the link, 0.005 m radius) |
+| z | up: the mean of the two feet's up directions (the feet stand flat) |
+| x | forward: the mean of the two feet's forward directions, flattened to the floor, so toe-out cancels |
+| y | left: z cross x |
+
+```python
+loc = r.locate(box)                       # loc.xyz_center_feet does not move when the pelvis does
+later = r.to_pelvis(loc.xyz_center_feet)  # the same spot in the pelvis frame as it is now
+here = r.to_feet(xyz_in_pelvis_frame)     # and back; both read the newest joints, NoData without them
+```
+
+`g1lab.feet.to_feet(xyz, q)` and `to_pelvis(xyz, q)` take the leg angles yourself (`q`: the 12 leg
+angles, or all 29 joints of `r.state.joints().q`). The feet frame follows your feet only: if the robot
+steps, walks or is pushed along the floor, it moves with them. Standing at a table, it does not.
 
 ### Can the hand reach it: `loc.reach()`
 
@@ -285,7 +310,7 @@ not how the hand is turned about that direction. It returns a `g1lab.Reach`, tru
 | `.ok` | `True` when the approach you gave (or, with none given, some approach) puts the hand on the point. `bool(reach)` is the same |
 | `.side` | `"right"` or `"left"` |
 | `.approach` | the grasp that works: `"top"`, `"diag_fwd"`, `"diag_left"` or `"side"` (tried in that order), `"custom"` for a direction you gave; `None` when not `.ok` |
-| `.short_m` | how far the hand falls short, in metres; `None` when `.ok`, or when the solver cannot say (the palm cannot face your approach) |
+| `.short_m` | how far the hand falls short, in metres, with the palm within 15 degrees of your approach (the pull-back point 4 in before the grasp counts too); it grows steadily as the point moves out of reach; `None` when `.ok` |
 | `.why` | the reason in words; `""` when `.ok` |
 
 This checks the **arm only**: its reach and its joint stops. It does not know about the table, bins, other
@@ -294,6 +319,37 @@ fingers work: on this robot the left hand's middle finger does not move and the 
 grasp center is the right hand's, mirrored for the left. If your grasp holds the part somewhere else on the
 hand, the answer is off by about the distance between the two spots. The example `examples/locate_basic.py`
 locates a box you give or drag on the picture and prints this result (`--side`, `--approach`).
+
+**Putting the palm on the part: `point="palm"`.** By default the hand point asked about is the grasp
+center above. `loc.reach(point="palm")` and `loc.plan(...)` use the inside center of the palm instead
+(the middle of the flat face the fingers close toward: 3.3 in out from the wrist along the fingers and
+0.7 in toward the palm side, measured from the robot model; the left hand mirrors it). The palm's inner
+center stops at the part's near face, the face toward the hand along the approach, not at its middle: the
+solver moves the target back from `.xyz_center` by the part's half extent along the approach, from
+`.size` and `.yaw` (a 2.5 in cube with a side approach: 1.25 in short of its middle; a top approach:
+half its height; a part with no `.yaw` counts as round, half its width). `.size`'s height reads a little
+high, see above.
+
+```python
+loc = r.locate(box)
+plan = loc.plan("right", approach="side", q_now=r.state.joints().q)   # moves nothing
+print(plan.standoff_m)               # how far short of the middle it stops, in metres
+with r.control() as c:
+    c.arms.move_to(right=plan.pre)   # the palm 4 in back from the part
+    c.arms.move_to(right=plan.grasp) # the palm's inner center on the part's near face
+```
+
+`loc.plan(side="right", approach=None, point="palm", solver=None, q_now=None)` returns a
+`g1lab.reach.ReachPlan` with `.pre` and `.grasp` (seven arm angles each, rad), `.residual_m`, `.approach`
+and `.standoff_m`, or raises `Unreachable` saying why. With `q_now` (the current joints) the target is
+`.xyz_center_feet` turned into the pelvis frame as it is now, so the part stays where it was when the
+pelvis has swayed since `r.locate`. With no approach given, the standoff is worked out for each approach
+the solver tries. `point="grasp"` puts the grasp center on `.xyz_center`, as before. Nothing here
+moves the robot; you send `.pre` and `.grasp` yourself. Not yet checked on the robot.
+
+How far that is: at table height (2 in below the pelvis), the right palm's center reaches about 12 in
+straight ahead of the pelvis (the grasp center about 15 in). Put parts within that, or stand the robot
+closer to the table.
 
 ### What is on: `r.info().features`
 

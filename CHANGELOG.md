@@ -3,6 +3,25 @@
 What each release added or fixed. To get the newest, run the install line in the
 [README](README.md) again.
 
+## 0.1.26 (2026-12-04)
+
+Added
+- `r.locate()` also returns `.xyz_feet` and `.xyz_center_feet`, the part in a frame fixed to the feet
+  (it stays put when the pelvis sways), and `.legs`. `r.to_pelvis(xyz_feet)` and `r.to_feet(xyz)` convert
+  with the newest joints; `g1lab.feet` has the same for joints you pass.
+- `loc.plan(side, approach, point="palm", q_now=...)`: the arm targets (`.pre`, `.grasp`) that put the
+  inside center of the palm on the part's near face. `loc.reach(point="palm")` asks the same. The
+  default hand point is still the grasp center.
+
+Fixed
+- `reachable()` and `loc.reach()` no longer say "no" to points the arm can reach: the solver stalled at joint
+  stops and tried too few starting poses (it missed points near the body, 8 to 12 in ahead, mostly for the
+  `"side"` approach). It also holds the palm only within 15 degrees of your approach, not exactly on it,
+  when that is what the point needs.
+- `.short_m` is now the real shortfall, found the same way, so it grows steadily as the point moves farther
+  out. It used to be a leftover of the search and could jump around (1.3 in short at 17.7 in, 0.8 in short
+  at 19.7 in). At table height (2 in below the pelvis) the right hand's grasp center reaches straight ahead to about 15 in (the palm center, 12 in).
+
 ## 0.1.25 (2026-12-04)
 
 Added

@@ -42,7 +42,7 @@ virtual environment:
 
 ```
 python3 -m venv ~/g1lab-env && . ~/g1lab-env/bin/activate
-pip install "g1lab[camera,missions] @ https://github.com/rstory1/g1lab/releases/download/v0.1.25/g1lab-0.1.25-py3-none-any.whl"
+pip install "g1lab[camera,missions] @ https://github.com/rstory1/g1lab/releases/download/v0.1.26/g1lab-0.1.26-py3-none-any.whl"
 ```
 
 `camera` adds Pillow (camera pictures as arrays) and `missions` adds PyYAML (mission
@@ -52,7 +52,7 @@ extra and what needs it:
 [docs/guide.md](docs/guide.md#install).
 
 To update, once installed:
-`pip install http://192.168.123.222:8090/g1lab-0.1.25-py3-none-any.whl`
+`pip install http://192.168.123.222:8090/g1lab-0.1.26-py3-none-any.whl`
 
 Check you are ready: `python -m g1lab.check`. Each
 line says ok, note or FAIL, with the fix: your Python and packages, your address,
