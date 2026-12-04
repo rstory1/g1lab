@@ -3,6 +3,13 @@
 What each release added or fixed. To get the newest, run the install line in the
 [README](README.md) again.
 
+## 0.1.23 (2026-12-04)
+
+Added
+- `examples/locate_basic.py`: drag a box around a part on the camera picture (or give `--box`), and it
+  prints where the part is in the robot's frame (`r.locate`), its size and which way it lies. Robot
+  only; the robot does not move. It runs on 0.1.22 too.
+
 ## 0.1.22 (2026-12-04)
 
 Changed
