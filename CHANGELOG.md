@@ -3,6 +3,12 @@
 What each release added or fixed. To get the newest, run the install line in the
 [README](README.md) again.
 
+## 0.1.27 (2026-12-04)
+
+Changed
+- A side grab's pre-grasp (`plan.pre`) is now 2 in back from the part, not 4 in, so side grabs reach
+  parts farther out to the side (the 4 in pull-back point was out of reach there). Other approaches keep 4 in.
+
 ## 0.1.26 (2026-12-04)
 
 Added

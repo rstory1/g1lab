@@ -101,7 +101,7 @@ g1lab is installed in your own account there, from the wheel (a virtual environm
 
 ```
 python3 -m venv ~/g1lab-env && . ~/g1lab-env/bin/activate
-pip install "g1lab[camera,missions] @ https://github.com/rstory1/g1lab/releases/download/v0.1.26/g1lab-0.1.26-py3-none-any.whl"
+pip install "g1lab[camera,missions] @ https://github.com/rstory1/g1lab/releases/download/v0.1.27/g1lab-0.1.27-py3-none-any.whl"
 ```
 
 That brings `pyzmq`, `msgpack` and `numpy`. Each name in the brackets is an extra;
@@ -119,7 +119,7 @@ which also shows whether a program is moving the robot, whose, and what the robo
 To install it from there, with the dependencies already installed:
 
 ```
-pip install http://192.168.123.222:8090/g1lab-0.1.26-py3-none-any.whl
+pip install http://192.168.123.222:8090/g1lab-0.1.27-py3-none-any.whl
 ```
 
 ### Check you are ready
@@ -310,7 +310,7 @@ not how the hand is turned about that direction. It returns a `g1lab.Reach`, tru
 | `.ok` | `True` when the approach you gave (or, with none given, some approach) puts the hand on the point. `bool(reach)` is the same |
 | `.side` | `"right"` or `"left"` |
 | `.approach` | the grasp that works: `"top"`, `"diag_fwd"`, `"diag_left"` or `"side"` (tried in that order), `"custom"` for a direction you gave; `None` when not `.ok` |
-| `.short_m` | how far the hand falls short, in metres, with the palm within 15 degrees of your approach (the pull-back point 4 in before the grasp counts too); it grows steadily as the point moves out of reach; `None` when `.ok` |
+| `.short_m` | how far the hand falls short, in metres, with the palm within 15 degrees of your approach (the pull-back point before the grasp counts too: 4 in back, 2 in for a side grab); it grows steadily as the point moves out of reach; `None` when `.ok` |
 | `.why` | the reason in words; `""` when `.ok` |
 
 This checks the **arm only**: its reach and its joint stops. It does not know about the table, bins, other
@@ -335,7 +335,7 @@ loc = r.locate(box)
 plan = loc.plan("right", approach="side", q_now=r.state.joints().q)   # moves nothing
 print(plan.standoff_m)               # how far short of the middle it stops, in metres
 with r.control() as c:
-    c.arms.move_to(right=plan.pre)   # the palm 4 in back from the part
+    c.arms.move_to(right=plan.pre)   # the palm 2 in back from the part (side grab; 4 in for the others)
     c.arms.move_to(right=plan.grasp) # the palm's inner center on the part's near face
 ```
 
