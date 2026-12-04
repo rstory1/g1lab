@@ -3,6 +3,20 @@
 What each release added or fixed. To get the newest, run the install line in the
 [README](README.md) again.
 
+## 0.1.21 (2026-12-04)
+
+Added
+- `r.locate(box, cloud=None)` turns a detector's box into a position in the pelvis frame (x forward,
+  y left, z up, metres), the frame your wrist targets use. Give it the box and the camera's 3-D
+  points for the same pixels; you get `.xyz` (the near face), `.xyz_center` (the estimated middle),
+  `.xyz_err`, `.size` and `.yaw`, or `None` when too few points were measured. Real robot only.
+- The real robot's 3-D lidar is on: `r.lidar.read()`, `r.lidar.imu()` and `r.state.tf()` read it
+  (no update needed; this works with any version).
+
+Fixed
+- `python -m g1lab.check` reads "off" when the robot is off, and when a package g1lab needs is
+  missing it says so instead of failing on the robot line.
+
 ## 0.1.20 (2026-11-27)
 
 Changed

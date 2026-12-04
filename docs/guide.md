@@ -7,9 +7,89 @@ do not go down when your program stops to think, print or draw a plot. Each
 problem comes back as its own named error: see
 [When something goes wrong](#when-something-goes-wrong).
 
-**Moving the arms runs on the simulated robot for now; reading the camera, depth and
-the ZED already works on the real robot.** Your program does not change when the arms
-open on the real one.
+**Your program drives the simulated robot, and, unchanged, the real robot on the days it
+is open to programs** ([On the real robot](#on-the-real-robot)). Reading the camera, depth and
+the ZED works on both.
+
+## In the lab, step by step
+
+1. **Open the lab board**, `http://192.168.123.222:8090/`, in a browser. It shows what the
+   robot's camera sees, whether the robot is on, and whose program is moving it. "The robot
+   is off" is normal before anyone starts: your program turns on the simulated robot itself
+   (step 4), and reading the camera and sensors works either way.
+2. **Install g1lab** into your own account: [Install](#install).
+3. **Check** with `python -m g1lab.check`. It only reads; nothing moves. Every line should say
+   ok or note. With the robot off, the `robot` line says "off" and the `features` line says
+   what turns each feature on: that is not a failure.
+4. **Run [A first program](#a-first-program).** Its `r.services.start("sim", wait=120)` turns on
+   the simulated robot (about 30 s the first time) and returns when it takes programs. The
+   lab board then says the robot is on, and shows your login name while your program moves it.
+   Only one program moves the robot at a time: if someone else has it, `r.control()` waits.
+5. **When you are done**, just stop. The simulated robot turns itself off 10 minutes after the
+   last program using it stops; `r.services.stop("sim")` turns it off now, which you need before
+   starting the walking simulator ([r.services](#starting-a-simulator-or-the-language-model-rservices)).
+6. **Next**, the [modules](../notebooks/README.md): worked notebooks for each feature. Joints and frames, Trajectories,
+   Inverse kinematics and Perception build on each other, in that order.
+
+The real robot is turned on at the lab board, on days it is open to programs: see
+[On the real robot](#on-the-real-robot). Your program does not change: `r.control()` takes the real robot
+as it takes the simulated one.
+
+## On the real robot
+
+On days the robot is open to programs, you turn it on from the **Robot** card on the lab board,
+in a browser at the lab workstation. The card has buttons only there: on any other computer
+it shows the robot's state and nothing more.
+
+**Turning it on**
+
+While the robot is powered off the card says so in one line and shows nothing to press. The
+checks and the buttons below appear once the robot is powered on.
+
+1. The card lists the **checks** in plain words, each green or with the reason it is not:
+   the fall lock, the Robot Network, joint temperatures (below 50 °C), the battery, the
+   language model off, graphics memory, nothing else using the robot's port, the robot
+   computer's own arm programs off, no unknown programs on the robot's channels, and the
+   recorder running. Fix what is red, or wait: the reason says what.
+2. Tick the box before standing up: **the robot hangs on the gantry, feet on the floor**.
+3. Press **STAND ROBOT UP**. The card shows "standing up..." and then "standing".
+4. Tick the next two: **the robot is standing steady** and **the gantry is lowered to slack**.
+5. Press **OPEN TO PROGRAMS** and pick how many minutes (5 to 120). The robot takes programs
+   until the time is up or someone presses END.
+
+**Running your program**
+
+Run it unchanged from your own account, and do not start the simulator:
+
+```python
+r = g1lab.connect()
+with r.control() as c:
+    ...
+```
+
+Leave out `r.services.start("sim")`: the simulator is refused while the real robot is on,
+and you do not need it. One program moves the robot at a time. If someone else has it,
+`r.control()` waits, and your program goes in when theirs is done.
+
+**What ends your turn.** Your program ending (leaving the `with` block, or Ctrl-C), ARMS HOME on
+the card, END, the opening time running out, STOP or EMERGENCY STOP. After each of these the arms go home before
+the next program starts, so keep the arms' way home clear of tables and other objects.
+
+- **ARMS HOME** ends the current program's turn and lets the next one in. The robot keeps standing.
+- **END** closes the robot to programs. It keeps standing.
+- **EMERGENCY STOP** makes the robot go limp at once. It is the big red button on the card
+  whenever the robot is on, and the remote's damping does the same from the hand of whoever
+  holds it. Use either at the first sign of a fall, a lean or an odd noise.
+
+**Finishing.** Raise the gantry so it holds the robot, press **STOP**, tick that the gantry
+holds the robot and press **STOP NOW**. The robot goes limp onto the gantry and stays powered;
+the card's controller ends, so the robot takes no more programs until it is stood up again.
+
+**If the robot falls**, press **REPORT FALL**. The robot stays locked until the operator has
+checked it and cleared the lock: the card will not stand it up again before that.
+
+**Temperatures.** The card's **Joint temperatures** section (click it open) lists the ten hottest joints with their trend over the last 2 minutes and a graph of the last 10. The card warns when a joint reaches 80 °C, and the robot damps itself
+when one reaches 90 °C. Long holds warm the arm joints: send the arms home when you are not using them.
 
 ## Install
 
@@ -18,7 +98,7 @@ g1lab is installed in your own account there, from the wheel (a virtual environm
 
 ```
 python3 -m venv ~/g1lab-env && . ~/g1lab-env/bin/activate
-pip install "g1lab[camera,missions] @ https://github.com/rstory1/g1lab/releases/download/v0.1.20/g1lab-0.1.20-py3-none-any.whl"
+pip install "g1lab[camera,missions] @ https://github.com/rstory1/g1lab/releases/download/v0.1.21/g1lab-0.1.21-py3-none-any.whl"
 ```
 
 That brings `pyzmq`, `msgpack` and `numpy`. Each name in the brackets is an extra;
@@ -36,7 +116,7 @@ which also shows whether a program is moving the robot, whose, and what the robo
 To install it from there, with the dependencies already installed:
 
 ```
-pip install http://192.168.123.222:8090/g1lab-0.1.20-py3-none-any.whl
+pip install http://192.168.123.222:8090/g1lab-0.1.21-py3-none-any.whl
 ```
 
 ### Check you are ready
@@ -95,12 +175,55 @@ Reading works any time, with the robot off and while another program is moving t
 | `r.camera.read()` | `(t, picture)`: an array of height × width × 3 colours (needs Pillow). `r.camera.jpeg()` gives the JPEG file instead |
 | `r.depth.read()` | `(t, xyz, rgb)`: 3-D points in metres and their colours |
 | `r.depth.image()` | `(t, depth)`: a distance in metres for every pixel of the camera picture, `NaN` where it could not measure. **Needs `r.services.start("zed")`**: see [the camera quickstart](camera_quickstart.md#7-depth-for-every-pixel-and-the-zeds-objects-bodies-and-pose) |
+| `r.locate(box, cloud=None)` | where a detected part is, in the pelvis frame the wrist targets use: a `Located` with `.xyz`, `.xyz_center`, `.xyz_err`, `.size`, `.yaw`; real robot only. See [Where a detected part is](#where-a-detected-part-is-rlocate) |
 | `r.zed.objects()`, `r.zed.bodies()`, `r.zed.pose()` | what the ZED SDK works out from the camera: the things and people it sees (boxes and skeletons, in 3-D and on the picture) and where the camera is. Also needs `r.services.start("zed")` |
 | `r.on("joints", f)` | calls `f(js)` for every new reading, in the background. Also `"imu"`, `"hands.right"`, `"hands.left"`, `"temps"`, `"camera"`, `"depth"`, `"depth.image"`, `"lidar"`, `"head_imu"`, `"tf"`, `"zed.objects"`, `"zed.bodies"`, `"zed.pose"`, `"session"`, `"health"`, and with walking on `"pose"` and `"odom"`. It returns a function: call it to stop |
 | `r.nav.pose()`, `r.nav.odom()` | with walking on: where the robot is on the map, and where its legs count it is (starts at 0, 0, 0 and drifts). See [walk_reach_missions.md](walk_reach_missions.md) |
 
 A read gives the newest reading. If a sensor has sent nothing for a while,
 the read waits up to 2 seconds and then raises `NoData`.
+
+### Where a detected part is: `r.locate`
+
+`r.locate(box, cloud=None)` turns a detector's box into a position in the robot's own frame: the
+pelvis frame, x forward, y left, z up, in metres, the same frame your wrist targets for
+`c.arms.move_to` use. It is for the real robot only: the camera's place on the head comes from the
+camera computer's `zed` service, and the simulators do not have it (`r.locate` raises `NoData`).
+
+- **box:** `(x1, y1, x2, y2)` in pixels, a Roboflow prediction (`{"x", "y", "width", "height"}`),
+  or a dict with a `"box"` of `x1, y1, x2, y2`.
+- **cloud:** the camera's 3-D points for the same pixels, an array of height x width x 3 in metres,
+  x forward, y left, z up, `NaN` where the camera could not measure. With your own pyzed stream,
+  set `coordinate_system = RIGHT_HANDED_Z_UP_X_FWD` and `coordinate_units = METER` in its
+  `InitParameters`, and pass the first three channels of its XYZRGBA measure (below). A cloud in
+  any other axes raises `ValueError`. Leave `cloud` out and the box is on `r.camera.read()`'s
+  640 x 480 picture, with the depth image from `r.services.start("zed")`.
+
+```python
+zed.retrieve_measure(mat, sl.MEASURE.XYZRGBA)     # mat = sl.Mat(), after zed.grab()
+xyz = mat.get_data()[:, :, :3]                    # height x width x 3, metres
+loc = r.locate(box, cloud=xyz)                    # box = (x1, y1, x2, y2) on the same image
+if loc is not None:
+    grasp = loc.xyz_center
+```
+
+It returns `None`, never a guess, when the camera measured fewer than 5 points in the middle of the
+box. Otherwise a `g1lab.Located`, all in the pelvis frame and metres:
+
+| Field | What it is |
+|---|---|
+| `.xyz` | the part's near face, where the camera saw it |
+| `.xyz_center` | the estimated middle: `.xyz` moved half the part's width further along the view. It assumes the part is about as deep as it is wide |
+| `.xyz_err` | how far off `.xyz` may be, one number (about 0.8 in at 3 ft, from the camera's depth, its tilt and its place on the head) |
+| `.size` | `(width, height)` of the part in metres, measured in the camera's axes: approximate. The camera looks down, so height takes in some of the top and reads high |
+| `.yaw` | the long axis's heading, radians in (-pi/2, pi/2], 0 along x; `None` for a round or square part, or too few points. Use it to turn the fingers across the part |
+| `.range_m`, `.n` | distance from the camera, and how many points the position used |
+| `.xyz_cam` | `.xyz` in the camera's frame |
+| `.waist` | the three waist angles it used (yaw, roll, pitch) |
+
+The position follows the waist: turn the waist and the same pixels give a different pelvis-frame
+point. A box that takes in some table or background still lands on the part, because only the
+points at the part's depth count.
 
 ### What is on: `r.info().features`
 
@@ -131,8 +254,8 @@ When a call needs something that is off, it raises `Off` (see
 The walking simulator answers
 `r.lidar.read()` with a flat `Scan`: one turn of 360 beams in the body's frame
 (0 = ahead, +90° = left), `inf` where nothing came back; `scan.points()` gives the
-points. The real robot's 3-D lidar on its head is not switched on yet. Once it is,
-these calls read it, with the robot off, like the camera:
+points. On the real robot these calls read the 3-D lidar on its head, with the
+robot off, like the camera:
 
 | Call | What you get |
 |---|---|
@@ -200,7 +323,7 @@ From a terminal: `python -m g1lab.record --host 192.168.123.222 --seconds 60
 
 | Call | What you get |
 |---|---|
-| `Recorder(source, out, topics)` | `source` is the robot computer's address, or a connected robot. `out` is a new folder (default `recording_<date>_<time>`). `topics` narrows what is kept; the default is everything but depth and the ZED topics (`depth.image`, `zed.objects`, `zed.bodies`, `zed.pose`), and `g1lab.recording.ALL_TOPICS` adds them. The robot's lidar is off, so its `lidar` topic records nothing there. It stops by itself with less than 1 GB left on the disk |
+| `Recorder(source, out, topics)` | `source` is the robot computer's address, or a connected robot. `out` is a new folder (default `recording_<date>_<time>`). `topics` narrows what is kept; the default is everything but depth and the ZED topics (`depth.image`, `zed.objects`, `zed.bodies`, `zed.pose`), and `g1lab.recording.ALL_TOPICS` adds them. It stops by itself with less than 1 GB left on the disk |
 | `rec.run(seconds)`, `rec.start()`, `rec.stop()`, `rec.counts()` | record for that long (until Ctrl-C with no number); start and stop in the background (`stop()` and `run()` return the Recording); readings so far, per sensor |
 | `run.read(topic, start, end)` | every reading in that time span as `(t, value)` |
 | `run.at(topic, t, max_age)` | the newest reading at or before `t` as `(t, value)`, `None` if none is that recent |

@@ -7,9 +7,33 @@ the walking simulator. The robot keeps its own balance; your program never drive
 legs' joints.
 
 Your program runs on the lab workstation, where you log in with your university ID. It
-drives the simulated robot in the lab and, unchanged, the real robot once it opens.
+drives the simulated robot in the lab and, unchanged, the real robot on the days it is open.
 `g1lab` is the student package of the G1 Lab (Department of Mechanical Engineering,
 The University of Iowa).
+
+## In the lab, step by step
+
+1. **Open the lab board**, `http://192.168.123.222:8090/`, in a browser. It shows what the
+   robot's camera sees, whether the robot is on, and whose program is moving it. "The robot
+   is off" is normal before anyone starts: your program turns on the simulated robot itself
+   (step 4), and reading the camera and sensors works either way.
+2. **Install g1lab** into your own account: [Install](#install).
+3. **Check** with `python -m g1lab.check`. It only reads; nothing moves. Every line should say
+   ok or note. With the robot off, the `robot` line says "off" and the `features` line says
+   what turns each feature on: that is not a failure.
+4. **Run [A first program](#a-first-program).** Its `r.services.start("sim", wait=120)` turns on
+   the simulated robot (about 30 s the first time) and returns when it takes programs. The
+   lab board then says the robot is on, and shows your login name while your program moves it.
+   Only one program moves the robot at a time: if someone else has it, `r.control()` waits.
+5. **When you are done**, just stop. The simulated robot turns itself off 10 minutes after the
+   last program using it stops; `r.services.stop("sim")` turns it off now, which you need before
+   starting the walking simulator ([r.services](docs/guide.md#starting-a-simulator-or-the-language-model-rservices)).
+6. **Next**, the [modules](notebooks/README.md): worked notebooks for each feature. Joints and frames, Trajectories,
+   Inverse kinematics and Perception build on each other, in that order.
+
+The real robot is turned on at the lab board, on days it is open to programs: see
+[On the real robot](docs/guide.md#on-the-real-robot). Your program does not change: `r.control()` takes the real robot
+as it takes the simulated one.
 
 ## Install
 
@@ -18,7 +42,7 @@ virtual environment:
 
 ```
 python3 -m venv ~/g1lab-env && . ~/g1lab-env/bin/activate
-pip install "g1lab[camera,missions] @ https://github.com/rstory1/g1lab/releases/download/v0.1.20/g1lab-0.1.20-py3-none-any.whl"
+pip install "g1lab[camera,missions] @ https://github.com/rstory1/g1lab/releases/download/v0.1.21/g1lab-0.1.21-py3-none-any.whl"
 ```
 
 `camera` adds Pillow (camera pictures as arrays) and `missions` adds PyYAML (mission
@@ -28,7 +52,7 @@ extra and what needs it:
 [docs/guide.md](docs/guide.md#install).
 
 To update, once installed:
-`pip install http://192.168.123.222:8090/g1lab-0.1.20-py3-none-any.whl`
+`pip install http://192.168.123.222:8090/g1lab-0.1.21-py3-none-any.whl`
 
 Check you are ready: `python -m g1lab.check`. Each
 line says ok, note or FAIL, with the fix: your Python and packages, your address,
@@ -71,9 +95,10 @@ r.close()
 | `r.hands.state("right")` | `.q`, `.pads` (touch, named by `.pad_names`; `None` in the simulator), `.temp` |
 | `r.camera.read()`, `r.camera.jpeg()` | `(t, picture)` as an RGB array or JPEG bytes |
 | `r.depth.read()` | `(t, xyz, rgb)` 3-D points from the camera; robot only |
-| `r.lidar.read()` | `.points()`: the lidar's points. The walking simulator gives a flat scan; the robot's 3-D lidar is not switched on yet |
-| `r.lidar.imu()` | `.stamp`, `.gyro`, `.acc`: the lidar's own IMU; not switched on yet |
-| `r.state.tf()` | where the lidar and camera sit on the body; not switched on yet |
+| `r.locate(box, cloud=None)` | a detector's box to a position in the pelvis frame (`.xyz`, `.xyz_center`, `.xyz_err`, `.size`, `.yaw`); robot only |
+| `r.lidar.read()` | `.points()`: the lidar's points. The walking simulator gives a flat scan; the robot gives its 3-D lidar's points |
+| `r.lidar.imu()` | `.stamp`, `.gyro`, `.acc`: the lidar's own IMU; robot only |
+| `r.state.tf()` | where the lidar and camera sit on the body; robot only |
 | `r.on("joints", f)` | calls `f(value)` on each new reading; returns a function that stops it |
 | `r.info()` | `.robot` (`"off"`, `"sim"` or `"robot"`), `.features` (each with `.on` and `.why`), `.home`, `.limits`, `.groups`, `.owner`, `.time_left` |
 | `r.health()` | which feeds are live |
