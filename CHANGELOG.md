@@ -3,6 +3,24 @@
 What each release added or fixed. To get the newest, run the install line in the
 [README](README.md) again.
 
+## 0.1.28 (2026-12-04)
+
+Added
+- `examples/locate_grasp.py`: find a part from a box (or `--xyz`, inches, in the simulator), plan the palm reach
+  with `loc.plan`, then open the hand, go to the pre-grasp, wait for Enter, reach in, close the hand gently, let go
+  and go home. It moves the arm: try it in the simulator first; `--dry-run` only prints the plan.
+- `examples/locate_basic.py --point palm` also prints the part's position from the feet and the planned palm reach.
+- `r.say(text)`: the robot says `text` (English, up to 200 characters) through its own speaker. Built, not yet
+  heard on the robot. In the simulator and on `g1lab.mock()` it prints `robot says: ...` instead.
+
+Changed
+- `r.locate(box, cloud=...)` is about 7 times faster on a full camera cloud (about 2 ms instead of 11 ms at
+  1280 x 720): it no longer scans the whole picture on every call. Same results.
+
+Fixed
+- In the simulator and on `g1lab.mock()`, `r.say(text)` now takes the sentence's time like on the robot, so a
+  second `r.say` right after it is no longer refused with "still speaking".
+
 ## 0.1.27 (2026-12-04)
 
 Changed

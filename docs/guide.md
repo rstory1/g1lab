@@ -101,7 +101,7 @@ g1lab is installed in your own account there, from the wheel (a virtual environm
 
 ```
 python3 -m venv ~/g1lab-env && . ~/g1lab-env/bin/activate
-pip install "g1lab[camera,missions] @ https://github.com/rstory1/g1lab/releases/download/v0.1.27/g1lab-0.1.27-py3-none-any.whl"
+pip install "g1lab[camera,missions] @ https://github.com/rstory1/g1lab/releases/download/v0.1.28/g1lab-0.1.28-py3-none-any.whl"
 ```
 
 That brings `pyzmq`, `msgpack` and `numpy`. Each name in the brackets is an extra;
@@ -119,7 +119,7 @@ which also shows whether a program is moving the robot, whose, and what the robo
 To install it from there, with the dependencies already installed:
 
 ```
-pip install http://192.168.123.222:8090/g1lab-0.1.27-py3-none-any.whl
+pip install http://192.168.123.222:8090/g1lab-0.1.28-py3-none-any.whl
 ```
 
 ### Check you are ready
@@ -210,6 +210,10 @@ loc = r.locate(box, cloud=xyz)                    # box = (x1, y1, x2, y2) on th
 if loc is not None:
     grasp = loc.xyz_center
 ```
+
+One call takes about 2 ms on a 1280 x 720 cloud. Calling it for every part on every frame still adds up, and
+it runs in the same Python as your detector: locate the part you are about to pick, once its box has held
+steady for a few frames.
 
 To try it without a detector, `locate_basic.py` in the examples lets you drag a box around a part on
 the camera picture (or pass `--box x1 y1 x2 y2`) and prints where the part is, in metres and inches.
@@ -318,7 +322,9 @@ parts or the path the hand takes to get there, so a "yes" is not a clear path. N
 fingers work: on this robot the left hand's middle finger does not move and the right one is stuck bent. The
 grasp center is the right hand's, mirrored for the left. If your grasp holds the part somewhere else on the
 hand, the answer is off by about the distance between the two spots. The example `examples/locate_basic.py`
-locates a box you give or drag on the picture and prints this result (`--side`, `--approach`).
+locates a box you give or drag on the picture and prints this result (`--side`, `--approach`); with
+`--point palm` it also prints the part from the feet and the `loc.plan` result (which grasp, how far the palm
+stops short of the part's middle, or how many inches short it is). It only prints.
 
 **Putting the palm on the part: `point="palm"`.** By default the hand point asked about is the grasp
 center above. `loc.reach(point="palm")` and `loc.plan(...)` use the inside center of the palm instead
@@ -338,6 +344,13 @@ with r.control() as c:
     c.arms.move_to(right=plan.pre)   # the palm 2 in back from the part (side grab; 4 in for the others)
     c.arms.move_to(right=plan.grasp) # the palm's inner center on the part's near face
 ```
+
+The example `examples/locate_grasp.py` does exactly this with the left hand and a side grab: it locates a
+box (or takes `--xyz X Y Z`, inches from the pelvis, for the simulator, which has no depth camera), plans,
+and refuses to start if the part is out of reach. Then it opens the hand, goes to the pre-grasp and waits
+for Enter so you can check the palm lines up with the part, reaches in, closes the hand gently, waits for
+Enter, lets go and sends the arms home (Ctrl-C does too). **It moves the arm**: try it in the simulator
+first; `--dry-run` prints the plan and moves nothing. Not yet checked on the robot.
 
 `loc.plan(side="right", approach=None, point="palm", solver=None, q_now=None)` returns a
 `g1lab.reach.ReachPlan` with `.pre` and `.grasp` (seven arm angles each, rad), `.residual_m`, `.approach`
@@ -568,8 +581,9 @@ print(r.services.status())           # every service: what it is, and whether it
 - The services named `deploy` and `session` move the robot. Only the
   operator starts them, from the launcher; `start()` raises
   `g1lab.ServiceRefused` saying so.
-- **vision, speech, recorder** are not available: `start()` says "not available yet".
-  Your own detector (`r.vision`) waits for the lab simulator too. Recording runs from your own program;
+- **vision, speech, recorder** are not available: `start()` says "not available yet". Speaking
+  needs no start: see [Making the robot talk](#making-the-robot-talk-rsay). Your own detector
+  (`r.vision`) waits for the lab simulator too. Recording runs from your own program;
   see [Recording a dataset](#recording-a-dataset).
 
 `start()` holds a lease for your program, and g1lab renews it every minute
@@ -630,6 +644,37 @@ except g1lab.ServiceRefused as e:
     print(e)        # the graphics card is too full (with the numbers), or the real robot is running
 except g1lab.G1LabError as e:
     print(e)        # no answer in time, or the question was refused, with the reason
+```
+
+## Making the robot talk: `r.say()`
+
+```python
+r.say("Hello, I am the robot.")      # the robot's own speaker; returns when it should be done
+r.say("Picking up the part.", wait=False)    # returns at once
+```
+
+`r.say(text, wait=True)` makes the robot say `text` in English through its own speaker. Speaking
+does not move the robot, so it works while someone else has the robot.
+
+- **Status: built, not yet heard on the real robot.** It is checked against a stand-in for the
+  speaker only. The first real sound has not been played, so how clear it is and how loud is not
+  known yet.
+- **200 characters at most.** Longer text raises `ServiceRefused` saying so: split it into sentences.
+- **One sentence at a time.** The robot cannot say two at once. With `wait=True` (the default) a
+  second `say()` waits for the first to finish (up to 20 s); with `wait=False` it raises
+  `ServiceRefused` ("still speaking").
+- **One sentence a second, four in ten seconds** from your program.
+- **In the simulator and on `g1lab.mock()` there is no speaker.** `r.say()` prints
+  `robot says: <text>` and, with `wait=True`, takes about as long as saying it would, with the same
+  length and rate limits.
+- The robot's voice may be off, or the robot not running: `r.say()` raises `ServiceRefused` with the
+  reason in words (`g1lab.G1LabError` if the answer did not come in 5 s).
+
+```python
+try:
+    r.say("Hello")
+except g1lab.ServiceRefused as e:
+    print(e)
 ```
 
 ## Example programs
