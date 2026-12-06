@@ -3,6 +3,19 @@
 What each release added or fixed. To get the newest, run the install line in the
 [README](README.md) again.
 
+## 0.1.29 (2026-12-05)
+
+Added
+- `g1lab.hand_offset_check(sightings, offset=...)`: where the hand's grasp point really is relative to the
+  wrist, from looks at a marker held in the hand, compared with the offset your own pick program uses. It
+  prints how far off your offset is, in inches, and the numbers to use instead. It needs no robot once you
+  have the looks. `r.sight_hand(box, cloud, side)` takes one look (a `g1lab.HandSighting`);
+  `g1lab.save_sightings` and `g1lab.load_sightings` keep them in a file.
+- `examples/hand_offset_check.py`: `--record FILE` takes the looks on the robot (nothing moves), and
+  `FILE --offset X Y Z` checks them.
+- `docs/picking_reliably.md`: plan with `loc.plan` instead of a fixed-angle solver, locate once per
+  pick, check the reach first, and a drawing of where each hand reaches at table height.
+
 ## 0.1.28 (2026-12-04)
 
 Added

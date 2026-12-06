@@ -101,7 +101,7 @@ g1lab is installed in your own account there, from the wheel (a virtual environm
 
 ```
 python3 -m venv ~/g1lab-env && . ~/g1lab-env/bin/activate
-pip install "g1lab[camera,missions] @ https://github.com/rstory1/g1lab/releases/download/v0.1.28/g1lab-0.1.28-py3-none-any.whl"
+pip install "g1lab[camera,missions] @ https://github.com/rstory1/g1lab/releases/download/v0.1.29/g1lab-0.1.29-py3-none-any.whl"
 ```
 
 That brings `pyzmq`, `msgpack` and `numpy`. Each name in the brackets is an extra;
@@ -119,7 +119,7 @@ which also shows whether a program is moving the robot, whose, and what the robo
 To install it from there, with the dependencies already installed:
 
 ```
-pip install http://192.168.123.222:8090/g1lab-0.1.28-py3-none-any.whl
+pip install http://192.168.123.222:8090/g1lab-0.1.29-py3-none-any.whl
 ```
 
 ### Check you are ready
@@ -180,6 +180,7 @@ Reading works any time, with the robot off and while another program is moving t
 | `r.depth.image()` | `(t, depth)`: a distance in metres for every pixel of the camera picture, `NaN` where it could not measure. **Needs `r.services.start("zed")`**: see [the camera quickstart](camera_quickstart.md#7-depth-for-every-pixel-and-the-zeds-objects-bodies-and-pose) |
 | `r.locate(box, cloud=None)` | where a detected part is, in the pelvis frame the wrist targets use: a `Located` with `.xyz`, `.xyz_center`, `.xyz_err`, `.size`, `.yaw`; real robot only. See [Where a detected part is](#where-a-detected-part-is-rlocate) |
 | `loc.reach(side="right", approach=None)` | whether a hand can reach a located part (arm only, not the table or bins): a `Reach` with `.ok`, `.approach`, `.short_m`, `.why`. See [Can the hand reach it](#can-the-hand-reach-it-locreach) |
+| `r.sight_hand(box, cloud, side)`, `g1lab.hand_offset_check(looks, offset)` | a look at a marker held in the hand, and what several looks say about where the hand's grasp point is from the wrist, compared with your own offset. See [Picking reliably](picking_reliably.md#4-if-you-keep-your-own-solver-check-the-hand-offset) |
 | `r.zed.objects()`, `r.zed.bodies()`, `r.zed.pose()` | what the ZED SDK works out from the camera: the things and people it sees (boxes and skeletons, in 3-D and on the picture) and where the camera is. Also needs `r.services.start("zed")` |
 | `r.on("joints", f)` | calls `f(js)` for every new reading, in the background. Also `"imu"`, `"hands.right"`, `"hands.left"`, `"temps"`, `"camera"`, `"depth"`, `"depth.image"`, `"lidar"`, `"head_imu"`, `"tf"`, `"zed.objects"`, `"zed.bodies"`, `"zed.pose"`, `"session"`, `"health"`, and with walking on `"pose"` and `"odom"`. It returns a function: call it to stop |
 | `r.nav.pose()`, `r.nav.odom()` | with walking on: where the robot is on the map, and where its legs count it is (starts at 0, 0, 0 and drifts). See [walk_reach_missions.md](walk_reach_missions.md) |
@@ -351,6 +352,9 @@ and refuses to start if the part is out of reach. Then it opens the hand, goes t
 for Enter so you can check the palm lines up with the part, reaches in, closes the hand gently, waits for
 Enter, lets go and sends the arms home (Ctrl-C does too). **It moves the arm**: try it in the simulator
 first; `--dry-run` prints the plan and moves nothing. Not yet checked on the robot.
+
+For a whole pick (locate once, plan, check the reach, a drawing of where each hand reaches) see
+[Picking reliably](picking_reliably.md).
 
 `loc.plan(side="right", approach=None, point="palm", solver=None, q_now=None)` returns a
 `g1lab.reach.ReachPlan` with `.pre` and `.grasp` (seven arm angles each, rad), `.residual_m`, `.approach`

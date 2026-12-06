@@ -42,7 +42,7 @@ virtual environment:
 
 ```
 python3 -m venv ~/g1lab-env && . ~/g1lab-env/bin/activate
-pip install "g1lab[camera,missions] @ https://github.com/rstory1/g1lab/releases/download/v0.1.28/g1lab-0.1.28-py3-none-any.whl"
+pip install "g1lab[camera,missions] @ https://github.com/rstory1/g1lab/releases/download/v0.1.29/g1lab-0.1.29-py3-none-any.whl"
 ```
 
 `camera` adds Pillow (camera pictures as arrays) and `missions` adds PyYAML (mission
@@ -52,7 +52,7 @@ extra and what needs it:
 [docs/guide.md](docs/guide.md#install).
 
 To update, once installed:
-`pip install http://192.168.123.222:8090/g1lab-0.1.28-py3-none-any.whl`
+`pip install http://192.168.123.222:8090/g1lab-0.1.29-py3-none-any.whl`
 
 Check you are ready: `python -m g1lab.check`. Each
 line says ok, note or FAIL, with the fix: your Python and packages, your address,
@@ -190,6 +190,8 @@ error and the safety rules: [docs/walk_reach_missions.md](docs/walk_reach_missio
 - [docs/walk_reach_missions.md](docs/walk_reach_missions.md): walking to a point, the arm
   reach solver, missions, and carrying while walking; [docs/missions.md](docs/missions.md):
   every skill and what each failure means.
+- [docs/picking_reliably.md](docs/picking_reliably.md): locate once per pick, plan the reach with
+  `loc.plan`, check it first, where each hand reaches, and checking your hand offset.
 - [docs/camera_quickstart.md](docs/camera_quickstart.md): camera pictures, depth, and
   how a pixel lines up with a 3-D point.
 - [notebooks/](notebooks/): worked modules that show how to use each feature: joints and
