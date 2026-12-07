@@ -3,6 +3,13 @@
 What each release added or fixed. To get the newest, run the install line in the
 [README](README.md) again.
 
+## 0.1.30 (2026-12-06)
+
+Changed
+- `examples/record_camera.py` waits when no pictures come (the robot is off, or the camera is not started)
+  and says so once, instead of stopping. It makes the folder at the first picture, and `--seconds` counts
+  from there.
+
 ## 0.1.29 (2026-12-05)
 
 Added
