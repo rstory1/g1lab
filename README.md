@@ -42,7 +42,7 @@ virtual environment:
 
 ```
 python3 -m venv ~/g1lab-env && . ~/g1lab-env/bin/activate
-pip install "g1lab[camera,missions] @ https://github.com/rstory1/g1lab/releases/download/v0.1.31/g1lab-0.1.31-py3-none-any.whl"
+pip install "g1lab[camera,missions] @ https://github.com/rstory1/g1lab/releases/download/v0.1.32/g1lab-0.1.32-py3-none-any.whl"
 ```
 
 `camera` adds Pillow (camera pictures as arrays) and `missions` adds PyYAML (mission
@@ -52,7 +52,7 @@ extra and what needs it:
 [docs/guide.md](docs/guide.md#install).
 
 To update, once installed:
-`pip install http://192.168.123.222:8090/g1lab-0.1.31-py3-none-any.whl`
+`pip install http://192.168.123.222:8090/g1lab-0.1.32-py3-none-any.whl`
 
 Check you are ready: `python -m g1lab.check`. Each
 line says ok, note or FAIL, with the fix: your Python and packages, your address,
@@ -203,7 +203,8 @@ error and the safety rules: [docs/walk_reach_missions.md](docs/walk_reach_missio
   [docs/zed_sdk_direct.md](docs/zed_sdk_direct.md)), `go_to_basic.py`,
   `reach_basic.py`, `carry_while_walking.py` and `locate_basic.py` (where a part is, from a box you
   draw on the camera picture, and whether the hand can reach it; robot only) and `locate_grasp.py` (finds a
-  part, plans a palm reach and reaches for it with the left hand; it moves the arm, try it in the simulator first). Each connects to the lab workstation;
+  part, plans a palm reach and reaches for it with the left hand; it moves the arm, try it in the simulator first) and `hand_offset_check.py`
+  (checks your wrist-to-grasp-point offset against what the camera sees; does not move the robot). Each connects to the lab workstation;
   `--host` points it elsewhere: `python examples/wave.py --host ADDRESS`
 - What changed in each release: [CHANGELOG.md](CHANGELOG.md).
 

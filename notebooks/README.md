@@ -40,7 +40,6 @@ arms needs the robot on: turn the arm simulator on with `r.services.start("sim")
 `print(r.info().features)` says what is on.
 The ones that only read sensors do not.
 
-For now the modules that move the arms run on the lab simulator; the same program runs on
-the real robot unchanged once the arms open there. The modules that only read sensors run
-on the real robot today. Camera and depth needs a real red ball, about 3 in across, there:
-the lab simulator has no depth, so it uses made-up points there and says so.
+The modules that move the arms run on the lab simulator or the real robot, unchanged.
+Camera and depth needs the real robot and a real red ball, about 3 in across: the lab
+simulator has no depth, so it uses made-up points and says so.

@@ -118,7 +118,9 @@ r.close()
   their stops. The arm reaches only about 0.3 to 0.4 m (12 to 16 in) ahead of
   the pelvis, so the robot has to stand close.
 
-Only the **right** hand: asking for the left raises `Unreachable`. The solver only
+`ReachSolver()` plans the **right** hand only: asking for the left raises `Unreachable`.
+`ReachSolver(sides=("right", "left"))` plans both (`approach="side"` for a side grab with the
+left hand, whose middle finger does not move). The solver only
 plans; the robot still checks every pose, so `c.arms.move_to` can raise
 `g1lab.Refused` (for example, the hand would hit the body).
 
@@ -160,4 +162,4 @@ not while walking: the robot walks less steadily with its arms out.
   open, the operator decides when, and a spotter with the emergency stop stands
   by the robot; the operator or spotter can stop your program at any time.
 - Walking right up to a table: `go_to` keeps about 18 in from furniture.
-- The left hand for grasping.
+- A power grasp with the left hand: its middle finger does not move.

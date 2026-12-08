@@ -5,8 +5,7 @@ hands to those angles, joint by joint. You control both arms (7 joints each) and
 (7 joints each). The robot keeps its own balance and legs, so you never have
 to think about standing up.
 
-**For now the arms move on the simulated robot, not yet on the real one.** The same
-program will run on the real robot unchanged once the arms open there.
+The same program runs on the lab simulator and on the real robot, unchanged.
 
 **The easier way: the `g1lab` package** ([guide.md](guide.md)). It keeps
 sending for you, reads the sensors, and names each problem. This guide shows

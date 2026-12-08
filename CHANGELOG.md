@@ -3,6 +3,16 @@
 What each release added or fixed. To get the newest, run the install line in the
 [README](README.md) again.
 
+## 0.1.32 (2026-12-08)
+
+Fixed (docs only, no code change)
+- The camera quickstart pinned the 0.1.21 install line; it now points at the README's.
+- The guide, the modules list and `joints_and_frames` said the arms move only in the simulator; they run
+  on the real robot too.
+- Walking and reaching: how to plan the left arm (`ReachSolver(sides=("right", "left"))`) and why there
+  is no left power grasp.
+- The README lists `examples/hand_offset_check.py`.
+
 ## 0.1.31 (2026-12-07)
 
 Changed
@@ -41,7 +51,7 @@ Added
   heard on the robot. In the simulator and on `g1lab.mock()` it prints `robot says: ...` instead.
 
 Changed
-- `r.locate(box, cloud=...)` is about 7 times faster on a full camera cloud (about 2 ms instead of 11 ms at
+- `r.locate(box, cloud=...)` is about 5 times faster on a full camera cloud (about 2 ms instead of 11 ms at
   1280 x 720): it no longer scans the whole picture on every call. Same results.
 
 Fixed

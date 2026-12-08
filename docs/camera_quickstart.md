@@ -17,15 +17,9 @@ sending, and your program will get `NoData` too.
 Python 3.8 or newer, in your own account on the lab workstation, in the virtual
 environment the Install section of the README sets up:
 
-```
-pip install "g1lab[camera] @ https://github.com/rstory1/g1lab/releases/download/v0.1.21/g1lab-0.1.21-py3-none-any.whl"
-```
-
+use the install line from the README, with `camera` in the extras: `g1lab[camera]`.
 The live window in section 4 also needs OpenCV (about 190 MB): use
-`g1lab[camera,video]` in that line.
-
-To update, once installed:
-`pip install http://192.168.123.222:8090/g1lab-0.1.21-py3-none-any.whl`
+`g1lab[camera,video]`.
 
 Then `python -m g1lab.check`: one line per check with the fix, from your address to
 whether the camera's stream (port 5601) reaches you. Nothing moves.
