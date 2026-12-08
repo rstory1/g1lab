@@ -34,7 +34,7 @@ from locate_basic import FROM, IN, draw_box, inches
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--host", default="192.168.123.222", help="the robot computer")
+    ap.add_argument("--host", default=g1lab.names.LAB_HOST, help="the robot computer (default: G1LAB_HOST, else the lab workstation)")
     ap.add_argument("--port", type=int, default=5600)
     ap.add_argument("--box", type=float, nargs=4, metavar=("X1", "Y1", "X2", "Y2"),
                     help="the part's box on the 640 x 480 camera picture, pixels; without it, drag one")

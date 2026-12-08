@@ -101,7 +101,7 @@ g1lab is installed in your own account there, from the wheel (a virtual environm
 
 ```
 python3 -m venv ~/g1lab-env && . ~/g1lab-env/bin/activate
-pip install "g1lab[camera,missions] @ https://github.com/rstory1/g1lab/releases/download/v0.1.30/g1lab-0.1.30-py3-none-any.whl"
+pip install "g1lab[camera,missions] @ https://github.com/rstory1/g1lab/releases/download/v0.1.31/g1lab-0.1.31-py3-none-any.whl"
 ```
 
 That brings `pyzmq`, `msgpack` and `numpy`. Each name in the brackets is an extra;
@@ -119,7 +119,7 @@ which also shows whether a program is moving the robot, whose, and what the robo
 To install it from there, with the dependencies already installed:
 
 ```
-pip install http://192.168.123.222:8090/g1lab-0.1.30-py3-none-any.whl
+pip install http://192.168.123.222:8090/g1lab-0.1.31-py3-none-any.whl
 ```
 
 ### Check you are ready
@@ -685,7 +685,7 @@ except g1lab.ServiceRefused as e:
 
 Small programs to start from are in [examples/](../examples/). Each says at its top what it
 does and how to run it. They connect to the lab computer, `192.168.123.222`, unless you pass
-`--host`.
+`--host` or `G1LAB_HOST` is set (the Orin Nano station sets it to `127.0.0.1`).
 [walk_reach_missions.md](walk_reach_missions.md) explains the walking, reach and
 mission ones.
 

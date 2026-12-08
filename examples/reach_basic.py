@@ -14,7 +14,7 @@ import g1lab
 from g1lab.reach import ReachSolver, Unreachable
 
 ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-ap.add_argument("--host", default="192.168.123.222", help="the robot computer")
+ap.add_argument("--host", default=g1lab.names.LAB_HOST, help="the robot computer (default: G1LAB_HOST, else the lab workstation)")
 ap.add_argument("--x", type=float, default=0.35, help="m forward of the pelvis")
 ap.add_argument("--y", type=float, default=-0.15, help="m to the left (negative: right)")
 ap.add_argument("--z", type=float, default=0.05, help="m up from the pelvis")

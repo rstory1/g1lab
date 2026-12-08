@@ -3,6 +3,13 @@
 What each release added or fixed. To get the newest, run the install line in the
 [README](README.md) again.
 
+## 0.1.31 (2026-12-07)
+
+Changed
+- `g1lab.connect()`, `python -m g1lab.check` and `g1lab.mission` read the lab computer's address from
+  `G1LAB_HOST` when it is set (default still 192.168.123.222). The Orin Nano station sets it to 127.0.0.1.
+  The example programs' `--host` default follows it too.
+
 ## 0.1.30 (2026-12-06)
 
 Changed

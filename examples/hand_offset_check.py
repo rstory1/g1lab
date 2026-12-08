@@ -62,7 +62,7 @@ def main():
     ap.add_argument("--offset", type=float, nargs=3, metavar=("X", "Y", "Z"), help="your offset, meters")
     ap.add_argument("--frame", choices=("pelvis", "wrist"), default="pelvis", help="the axes of your offset")
     ap.add_argument("--marker-to-hand", type=float, nargs=3, metavar=("X", "Y", "Z"), default=(0.0, 0.0, 0.0))
-    ap.add_argument("--host", default="192.168.123.222", help="the robot computer")
+    ap.add_argument("--host", default=g1lab.names.LAB_HOST, help="the robot computer (default: G1LAB_HOST, else the lab workstation)")
     ap.add_argument("--port", type=int, default=5600)
     a = ap.parse_args()
     if a.record:

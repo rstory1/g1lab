@@ -90,7 +90,7 @@ def save_picture(r, path):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--host", default="192.168.123.222", help="the robot computer")
+    ap.add_argument("--host", default=g1lab.names.LAB_HOST, help="the robot computer (default: G1LAB_HOST, else the lab workstation)")
     ap.add_argument("--port", type=int, default=5600)
     ap.add_argument("--seconds", type=float, default=10.0)
     ap.add_argument("--picture", help="save the picture with what the ZED found drawn on it (JPEG or PNG)")
